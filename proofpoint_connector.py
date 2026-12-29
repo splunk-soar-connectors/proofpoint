@@ -50,7 +50,11 @@ class ProofpointConnector(BaseConnector):
 
         self._username = config["username"]
         self._password = config["password"]
-        self._headers = {"X-Requested-With": "REST API", "Content-type": "application/json", "Accept": "application/json"}
+        self._headers = {
+            "X-Requested-With": "REST API",
+            "Content-type": "application/json",
+            "Accept": "application/json",
+        }
 
         return phantom.APP_SUCCESS
 
@@ -94,14 +98,20 @@ class ProofpointConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE.format(key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -109,7 +119,12 @@ class ProofpointConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, EMPTY_RESPONSE_MESSAGE.format(response.status_code)), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, EMPTY_RESPONSE_MESSAGE.format(response.status_code)
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -136,7 +151,12 @@ class ProofpointConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, JSON_PARSE_ERROR_MESSAGE.format(error_message)), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, JSON_PARSE_ERROR_MESSAGE.format(error_message)
+                ),
+                None,
+            )
         else:
             if 200 <= r.status_code < 399:
                 return RetVal(phantom.APP_SUCCESS, resp_json)
@@ -193,15 +213,25 @@ class ProofpointConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
             res = request_func(url, auth=self._auth, headers=self._headers, **kwargs)
         except requests.exceptions.ConnectionError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, CONNECTION_REFUSED_ERROR_MESSAGE), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, CONNECTION_REFUSED_ERROR_MESSAGE),
+                resp_json,
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, SERVER_CONNECTION_ERROR_MESSAGE.format(error_message)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, SERVER_CONNECTION_ERROR_MESSAGE.format(error_message)
+                ),
+                resp_json,
+            )
 
         return self._process_response(res, action_result)
 
@@ -312,7 +342,11 @@ class ProofpointConnector(BaseConnector):
             count = 1
             for threat in threats:
                 cef = threat
-                cef_types = {"campaignId": ["proofpoint campaign id"], "threatId": ["proofpoint threat id"], "threatUrl": ["url"]}
+                cef_types = {
+                    "campaignId": ["proofpoint campaign id"],
+                    "threatId": ["proofpoint threat id"],
+                    "threatUrl": ["url"],
+                }
                 threat_type = cef.get("threatType").lower()
                 if threat_type == "url":
                     cef_types["threat"] = ["url"]
@@ -378,10 +412,13 @@ class ProofpointConnector(BaseConnector):
 
         if not (1 <= mins <= 60):
             return action_result.set_status(
-                phantom.APP_ERROR, "Asset configuration parameter, 'initial_ingestion_window', must be an integer between 1 and 60"
+                phantom.APP_ERROR,
+                "Asset configuration parameter, 'initial_ingestion_window', must be an integer between 1 and 60",
             )
 
-        start_at = (datetime.now(timezone.utc) - timedelta(minutes=mins)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        start_at = (datetime.now(timezone.utc) - timedelta(minutes=mins)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
 
         if not self._state or "last_poll" not in self._state or self._state["last_poll"] < start_at:
             self._state["last_poll"] = start_at
@@ -392,7 +429,10 @@ class ProofpointConnector(BaseConnector):
         ret_val, data = self._make_rest_call(action_result, PP_API_PATH_ALL, params=params)
 
         if phantom.is_fail(ret_val):
-            if "The sinceTime parameter gives a time too far into the past" in action_result.get_message():
+            if (
+                "The sinceTime parameter gives a time too far into the past"
+                in action_result.get_message()
+            ):
                 action_result.append_to_message(
                     "It is possible the Phantom clock has drifted."
                     " Please re-sync it or consider lowering 'initial_ingestion_window' action parameter"
@@ -401,16 +441,22 @@ class ProofpointConnector(BaseConnector):
 
         config = self.get_config()
         if config.get("ingest_permitted_clicks", True) and "clicksPermitted" in data:
-            self.save_progress("Processing {} permitted clicks".format(len(data["clicksPermitted"])))
+            self.save_progress(
+                "Processing {} permitted clicks".format(len(data["clicksPermitted"]))
+            )
             self._process_clicks(data["clicksPermitted"], "permitted")
         if config.get("ingest_blocked_clicks", True) and "clicksBlocked" in data:
             self.save_progress("Processing {} blocked clicks".format(len(data["clicksBlocked"])))
             self._process_clicks(data["clicksBlocked"], "blocked")
         if config.get("ingest_delivered_messages", True) and "messagesDelivered" in data:
-            self.save_progress("Processing {} delivered messages".format(len(data["messagesDelivered"])))
+            self.save_progress(
+                "Processing {} delivered messages".format(len(data["messagesDelivered"]))
+            )
             self._process_messages(data["messagesDelivered"], "delivered")
         if config.get("ingest_blocked_messages", True) and "messagesBlocked" in data:
-            self.save_progress("Processing {} blocked messages".format(len(data["messagesBlocked"])))
+            self.save_progress(
+                "Processing {} blocked messages".format(len(data["messagesBlocked"]))
+            )
             self._process_messages(data["messagesBlocked"], "blocked")
 
         self._state["last_poll"] = data["queryEndTime"]
@@ -419,7 +465,9 @@ class ProofpointConnector(BaseConnector):
 
     def _test_connectivity(self, param):
         action_result = self.add_action_result(ActionResult(param))
-        start_at = (datetime.now(timezone.utc) - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        start_at = (datetime.now(timezone.utc) - timedelta(minutes=5)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
 
         params = {"sinceTime": start_at, "format": "json"}
 
@@ -468,10 +516,14 @@ class ProofpointConnector(BaseConnector):
         include_campaign_forensics = param.get("include_campaign_forensics", False)
 
         if not campaign_id and not threat_id:
-            return action_result.set_status(phantom.APP_ERROR, ("Campaign ID or Threat ID must be specified"))
+            return action_result.set_status(
+                phantom.APP_ERROR, ("Campaign ID or Threat ID must be specified")
+            )
 
         if campaign_id and threat_id:
-            return action_result.set_status(phantom.APP_ERROR, ("Only one of Campaign ID or Threat ID must be specified"))
+            return action_result.set_status(
+                phantom.APP_ERROR, ("Only one of Campaign ID or Threat ID must be specified")
+            )
 
         params = {}
         if campaign_id:
@@ -505,13 +557,17 @@ class ProofpointConnector(BaseConnector):
         url_list = [x.strip() for x in url.split(",")]
         url_list = list(filter(None, url_list))
         if not url_list:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in the 'url' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in the 'url' action parameter"
+            )
 
         # Add the URL(s) to the json
         params["urls"] = url_list
 
         # Make rest call
-        ret_val, response = self._make_rest_call(action_result, PP_API_PATH_DECODE, method="post", json=params)
+        ret_val, response = self._make_rest_call(
+            action_result, PP_API_PATH_DECODE, method="post", json=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -563,7 +619,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None

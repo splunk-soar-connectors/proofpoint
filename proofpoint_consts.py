@@ -25,7 +25,9 @@ PP_API_PATH_DECODE = "/v2/url/decode"
 
 # Constants relating to 'get_error_message_from_exception'
 ERROR_CODE_MESSAGE = "Error code unavailable"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 TYPE_ERROR_MESSAGE = "Error occurred while connecting to the Proofpoint TAP Server."
 TYPE_ERROR_MESSAGE += " Please check the asset configuration and|or action parameters."
@@ -35,7 +37,9 @@ ERROR_MESSAGE_FORMAT_WITHOUT_CODE = "Error Message: {}"
 
 # Constants relating to 'validate_integer'
 INVALID_INTEGER_ERROR_MESSAGE = "Please provide a valid integer value in the {}"
-INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE = "Please provide a valid non-negative integer value in the {}"
+INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE = (
+    "Please provide a valid non-negative integer value in the {}"
+)
 INITIAL_INGESTION_WINDOW_KEY = "'initial_ingestion_window' configuration parameter"
 
 # Constants relating to error messages while processing response from server
@@ -43,6 +47,8 @@ EMPTY_RESPONSE_MESSAGE = "Status code: {}. Empty response and no information in 
 HTML_RESPONSE_PARSE_ERROR_MESSAGE = "Cannot parse error details"
 JSON_PARSE_ERROR_MESSAGE = "Unable to parse JSON response. Error: {}"
 SERVER_ERROR_MESSAGE = "Error from server. Status Code: {} Data from server: {}"
-SERVER_ERROR_CANT_PROCESS_RESPONSE_MESSAGE = "Can't process response from server. Status Code: {} Data from server: {}"
+SERVER_ERROR_CANT_PROCESS_RESPONSE_MESSAGE = (
+    "Can't process response from server. Status Code: {} Data from server: {}"
+)
 CONNECTION_REFUSED_ERROR_MESSAGE = "Error Details: Connection Refused from the Server"
 SERVER_CONNECTION_ERROR_MESSAGE = "Error Connecting to server. Details: {}"
