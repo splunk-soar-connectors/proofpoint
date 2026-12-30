@@ -23,7 +23,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from proofpoint_consts import *
+import proofpoint_consts as consts
 
 
 class RetVal(tuple):
@@ -74,23 +74,23 @@ class ProofpointConnector(BaseConnector):
                     error_code = e.args[0]
                     error_message = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERROR_CODE_MESSAGE
+                    error_code = consts.ERROR_CODE_MESSAGE
                     error_message = e.args[0]
             else:
-                error_code = ERROR_CODE_MESSAGE
-                error_message = ERROR_MESSAGE_UNAVAILABLE
+                error_code = consts.ERROR_CODE_MESSAGE
+                error_message = consts.ERROR_MESSAGE_UNAVAILABLE
         except:
-            error_code = ERROR_CODE_MESSAGE
-            error_message = ERROR_MESSAGE_UNAVAILABLE
+            error_code = consts.ERROR_CODE_MESSAGE
+            error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
         try:
-            if error_code not in ERROR_CODE_MESSAGE:
-                error_text = ERROR_MESSAGE_FORMAT_WITHOUT_CODE.format(error_message)
+            if error_code not in consts.ERROR_CODE_MESSAGE:
+                error_text = consts.ERROR_MESSAGE_FORMAT_WITHOUT_CODE.format(error_message)
             else:
-                error_text = ERROR_MESSAGE_FORMAT_WITH_CODE.format(error_code, error_message)
+                error_text = consts.ERROR_MESSAGE_FORMAT_WITH_CODE.format(error_code, error_message)
         except:
-            self.debug_print(PARSE_ERROR_MESSAGE)
-            error_text = PARSE_ERROR_MESSAGE
+            self.debug_print(consts.PARSE_ERROR_MESSAGE)
+            error_text = consts.PARSE_ERROR_MESSAGE
 
         return error_text
 
@@ -99,18 +99,18 @@ class ProofpointConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)
+                        phantom.APP_ERROR, consts.INVALID_INTEGER_ERROR_MESSAGE.format(key)
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, INVALID_INTEGER_ERROR_MESSAGE.format(key)
+                    phantom.APP_ERROR, consts.INVALID_INTEGER_ERROR_MESSAGE.format(key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE.format(key)
+                    phantom.APP_ERROR, consts.INVALID_NON_NEGATIVE_INTEGER_ERROR_MESSAGE.format(key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -121,7 +121,7 @@ class ProofpointConnector(BaseConnector):
 
         return RetVal(
             action_result.set_status(
-                phantom.APP_ERROR, EMPTY_RESPONSE_MESSAGE.format(response.status_code)
+                phantom.APP_ERROR, consts.EMPTY_RESPONSE_MESSAGE.format(response.status_code)
             ),
             None,
         )
@@ -139,9 +139,9 @@ class ProofpointConnector(BaseConnector):
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = ("\n").join(split_lines)
         except:
-            error_text = HTML_RESPONSE_PARSE_ERROR_MESSAGE
+            error_text = consts.HTML_RESPONSE_PARSE_ERROR_MESSAGE
 
-        message = SERVER_ERROR_MESSAGE.format(status_code, error_text)
+        message = consts.SERVER_ERROR_MESSAGE.format(status_code, error_text)
         message = message.replace("{", "{{").replace("}", "}}")
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -153,7 +153,7 @@ class ProofpointConnector(BaseConnector):
             error_message = self._get_error_message_from_exception(e)
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, JSON_PARSE_ERROR_MESSAGE.format(error_message)
+                    phantom.APP_ERROR, consts.JSON_PARSE_ERROR_MESSAGE.format(error_message)
                 ),
                 None,
             )
@@ -165,11 +165,11 @@ class ProofpointConnector(BaseConnector):
 
         # Check for message in error
         if resp_json.get("message"):
-            message = SERVER_ERROR_MESSAGE.format(r.status_code, resp_json["message"])
+            message = consts.SERVER_ERROR_MESSAGE.format(r.status_code, resp_json["message"])
 
         if not message:
             error_message = r.text.replace("{", "{{").replace("}", "}}")
-            message = SERVER_ERROR_MESSAGE.format(r.status_code, error_message)
+            message = consts.SERVER_ERROR_MESSAGE.format(r.status_code, error_message)
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _process_response(self, r, action_result):
@@ -197,7 +197,9 @@ class ProofpointConnector(BaseConnector):
 
         # everything else is actually an error at this point
         error_message = r.text.replace("{", "{{").replace("}", "}}")
-        message = SERVER_ERROR_CANT_PROCESS_RESPONSE_MESSAGE.format(r.status_code, error_message)
+        message = consts.SERVER_ERROR_CANT_PROCESS_RESPONSE_MESSAGE.format(
+            r.status_code, error_message
+        )
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _make_rest_call(self, action_result, endpoint, method="get", **kwargs):
@@ -206,7 +208,7 @@ class ProofpointConnector(BaseConnector):
         resp_json = None
 
         # Create a URL to connect to
-        url = f"{PP_API_BASE_URL}{endpoint}"
+        url = f"{consts.PP_API_BASE_URL}{endpoint}"
 
         self._auth = (self._username, self._password)
 
@@ -221,14 +223,16 @@ class ProofpointConnector(BaseConnector):
             res = request_func(url, auth=self._auth, headers=self._headers, **kwargs)
         except requests.exceptions.ConnectionError:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, CONNECTION_REFUSED_ERROR_MESSAGE),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.CONNECTION_REFUSED_ERROR_MESSAGE
+                ),
                 resp_json,
             )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, SERVER_CONNECTION_ERROR_MESSAGE.format(error_message)
+                    phantom.APP_ERROR, consts.SERVER_CONNECTION_ERROR_MESSAGE.format(error_message)
                 ),
                 resp_json,
             )
@@ -406,7 +410,9 @@ class ProofpointConnector(BaseConnector):
 
         mins = self.get_config()["initial_ingestion_window"]
 
-        ret_val, mins = self._validate_integer(action_result, mins, INITIAL_INGESTION_WINDOW_KEY)
+        ret_val, mins = self._validate_integer(
+            action_result, mins, consts.INITIAL_INGESTION_WINDOW_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -426,7 +432,7 @@ class ProofpointConnector(BaseConnector):
         params = {"sinceTime": self._state["last_poll"], "format": "json"}
 
         # Connect to the server
-        ret_val, data = self._make_rest_call(action_result, PP_API_PATH_ALL, params=params)
+        ret_val, data = self._make_rest_call(action_result, consts.PP_API_PATH_ALL, params=params)
 
         if phantom.is_fail(ret_val):
             if (
@@ -472,7 +478,7 @@ class ProofpointConnector(BaseConnector):
         params = {"sinceTime": start_at, "format": "json"}
 
         # Connect to the server
-        ret_val, _ = self._make_rest_call(action_result, PP_API_PATH_ALL, params=params)
+        ret_val, _ = self._make_rest_call(action_result, consts.PP_API_PATH_ALL, params=params)
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
             return action_result.get_status()
@@ -490,7 +496,7 @@ class ProofpointConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(param))
         campaign_id = param.get("campaign_id")
 
-        campaign_url = PP_API_PATH_CAMPAIGN.format(quote(str(campaign_id), safe=""))
+        campaign_url = consts.PP_API_PATH_CAMPAIGN.format(quote(str(campaign_id), safe=""))
 
         params = {"format": "json"}
 
@@ -532,7 +538,9 @@ class ProofpointConnector(BaseConnector):
             params["threatId"] = threat_id
             if include_campaign_forensics:
                 params["includeCampaignForensics"] = include_campaign_forensics
-        ret_val, data = self._make_rest_call(action_result, PP_API_PATH_FORENSICS, params=params)
+        ret_val, data = self._make_rest_call(
+            action_result, consts.PP_API_PATH_FORENSICS, params=params
+        )
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to get forensic data.")
             return action_result.get_status()
@@ -566,7 +574,7 @@ class ProofpointConnector(BaseConnector):
 
         # Make rest call
         ret_val, response = self._make_rest_call(
-            action_result, PP_API_PATH_DECODE, method="post", json=params
+            action_result, consts.PP_API_PATH_DECODE, method="post", json=params
         )
 
         if phantom.is_fail(ret_val):
