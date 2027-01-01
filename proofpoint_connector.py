@@ -79,7 +79,7 @@ class ProofpointConnector(BaseConnector):
             else:
                 error_code = consts.ERROR_CODE_MESSAGE
                 error_message = consts.ERROR_MESSAGE_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.ERROR_CODE_MESSAGE
             error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
@@ -88,7 +88,7 @@ class ProofpointConnector(BaseConnector):
                 error_text = consts.ERROR_MESSAGE_FORMAT_WITHOUT_CODE.format(error_message)
             else:
                 error_text = consts.ERROR_MESSAGE_FORMAT_WITH_CODE.format(error_code, error_message)
-        except:
+        except BaseException:
             self.debug_print(consts.PARSE_ERROR_MESSAGE)
             error_text = consts.PARSE_ERROR_MESSAGE
 
@@ -103,7 +103,7 @@ class ProofpointConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR, consts.INVALID_INTEGER_ERROR_MESSAGE.format(key)
                 ), None
@@ -138,7 +138,7 @@ class ProofpointConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = ("\n").join(split_lines)
-        except:
+        except BaseException:
             error_text = consts.HTML_RESPONSE_PARSE_ERROR_MESSAGE
 
         message = consts.SERVER_ERROR_MESSAGE.format(status_code, error_text)
